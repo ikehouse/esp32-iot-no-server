@@ -4,7 +4,18 @@ epub-metadata.yaml
 *.epub
 表紙_pop2.html
 表紙_final.png
+表紙_final.jpg
+表紙_wrap_B5.*
+前付.md
+目次.md
+奥付.md
+print.css
+原稿_print.html
+原稿_B5.pdf
 資料/
+
+# 原稿バックアップ用の別Git管理領域（このリポジトリでは追跡しない）
+.manuscript-backup.git/
 
 # 本には未収録・実際の秘密情報を含むため除外
 Delibo/
