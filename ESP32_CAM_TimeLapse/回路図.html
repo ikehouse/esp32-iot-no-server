@@ -1,0 +1,133 @@
+<title>ESP32_CAM_TimeLapse 配線図</title>
+<style>
+  :root{
+    --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9;
+    --font-jp: "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+    --font-mono: ui-monospace,"SF Mono","Cascadia Mono","Consolas","Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+      --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  }
+  :root[data-theme="dark"]{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+    --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  :root[data-theme="light"]{ --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9; }
+
+  *{box-sizing:border-box;}
+  body{background:var(--paper);}
+  main{ max-width:1100px; margin:0 auto; padding:3rem 1.5rem 4.5rem; font-family:var(--font-jp); color:var(--ink); }
+  .eyebrow{ font:600 12px var(--font-mono); letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin:0 0 .6rem; }
+  h1{ font-size:clamp(1.6rem,3vw,2.1rem); font-weight:700; margin:0 0 .5rem; text-wrap:balance; }
+  .lede{ max-width:64ch; color:var(--muted); line-height:1.75; font-size:.98rem; margin:0 0 2rem; }
+  .legend{ display:flex; flex-wrap:wrap; gap:.5rem .9rem; margin:0 0 1.4rem; padding:.7rem .9rem;
+    background:var(--panel); border:1px solid var(--grid); border-radius:10px; }
+  .legend-item{ display:flex; align-items:center; gap:.45rem; font-size:.82rem; color:var(--muted); }
+  .legend-item b{color:var(--ink);font-weight:600;}
+  .swatch{ width:16px;height:3px;border-radius:2px;flex:none; }
+  .swatch.dashed{ background-image:linear-gradient(90deg, currentColor 60%, transparent 0%); background-size:6px 3px; background-color:transparent; }
+  figure{margin:0 0 .6rem;}
+  .diagram-wrap{ overflow-x:auto; background:var(--panel); border:1px solid var(--grid); border-radius:14px; padding:.5rem; }
+  svg{display:block;width:100%;height:auto;min-width:680px;}
+  figcaption{ font-size:.82rem; color:var(--muted); margin:.6rem .2rem 2.6rem; }
+  h2{ font-size:1.15rem; font-weight:700; margin:0 0 .9rem; }
+  .table-wrap{ overflow-x:auto; border:1px solid var(--grid); border-radius:10px; }
+  table{ border-collapse:collapse; width:100%; min-width:520px; font-size:.88rem; }
+  thead th{ text-align:left; font:600 .75rem var(--font-jp); letter-spacing:.03em; color:var(--muted);
+    background:var(--paper); padding:.6rem .8rem; border-bottom:1px solid var(--grid); white-space:nowrap; }
+  tbody td{ padding:.55rem .8rem; border-bottom:1px solid var(--grid); vertical-align:middle; }
+  tbody tr:last-child td{border-bottom:none;}
+  td.pin{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; }
+  .note{ margin:1.1rem 0 0; font-size:.86rem; color:var(--muted); line-height:1.7; max-width:70ch; }
+  .note strong{color:var(--ink);}
+</style>
+
+<main>
+  <p class="eyebrow">ESP32_CAM_TimeLapse &middot; 第8章</p>
+  <h1>ESP32_CAM_TimeLapse 配線ブロック図</h1>
+  <p class="lede">
+    定点タイムラプスカメラ。コードは<code>CAMERA_MODEL_WROVER_KIT</code>を選択しており、使用ボードは
+    ESP32-WROVER-KIT（カメラ一体型・PSRAM搭載）です。他章のような周辺機器のはんだ付けは発生せず、
+    カメラは基板に実装済みで配線不要です。ユーザーが意識するのは電源とWi-Fiだけになります。
+  </p>
+
+  <div class="legend">
+    <span class="legend-item"><span class="swatch dashed" style="color:var(--muted)"></span><b>基板内配線</b>（はんだ付け不要）</span>
+    <span class="legend-item"><span class="swatch dashed" style="color:var(--muted)"></span><b>Wi-Fi</b>（配線なし）</span>
+  </div>
+
+  <figure>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1040 480" role="img" aria-label="ESP32_CAM_TimeLapseの配線ブロック図">
+        <style>
+          .box{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;}
+          .box-wireless{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 4;}
+          .title{fill:var(--ink);font:700 16px var(--font-jp);}
+          .subtitle{fill:var(--muted);font:500 11px var(--font-jp);}
+          .pill-bg{fill:var(--ink);opacity:.82;}
+          .pill-text{fill:var(--panel);font:700 10px var(--font-jp);letter-spacing:.02em;}
+          .label{font:600 11.5px var(--font-mono);}
+          .mech{stroke:var(--muted);fill:var(--muted);stroke-dasharray:2 5;}
+        </style>
+
+        <!-- ESP32-WROVER-KIT -->
+        <rect class="box" x="80" y="60" width="380" height="340" rx="12"/>
+        <text class="title" x="100" y="94">ESP32-WROVER-KIT</text>
+        <text class="subtitle" x="100" y="112">PSRAM搭載・カメラ一体型開発ボード</text>
+        <rect class="pill-bg" x="360" y="72" width="80" height="18" rx="9"/>
+        <text class="pill-text" x="400" y="85" text-anchor="middle">第8章</text>
+
+        <!-- Camera inset -->
+        <rect class="box" x="140" y="230" width="260" height="130" rx="10"/>
+        <text class="title" x="160" y="264" font-size="14">カメラモジュール</text>
+        <text class="subtitle" x="160" y="282">OV2640相当・基板に実装済み</text>
+
+        <!-- internal wiring note -->
+        <line class="mech" x1="270" y1="200" x2="270" y2="230"/>
+        <text class="label mech" x="270" y="192" text-anchor="middle">基板内配線（はんだ付け不要）</text>
+
+        <!-- Wi-Fi (wireless) -->
+        <rect class="box-wireless" x="680" y="140" width="280" height="200" rx="12"/>
+        <text class="title" x="700" y="174">Wi-Fi</text>
+        <text class="subtitle" x="700" y="192">ルーター経由でGASへ写真をPOST</text>
+
+        <line class="mech" x1="460" y1="240" x2="680" y2="240" stroke-width="2.5"/>
+        <circle class="mech" cx="460" cy="240" r="3.5"/>
+        <text class="label mech" x="570" y="226" text-anchor="middle">Wi-Fi</text>
+
+      </svg>
+    </div>
+    <figcaption>図: ESP32_CAM_TimeLapseの配線ブロック図（簡略図）。他章と異なりユーザーがはんだ付けする箇所はありません。</figcaption>
+  </figure>
+
+  <h2>カメラ内部ピン対応（参考・配線不要）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>信号</th><th>ESP32ピン</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>XCLK</td><td class="pin">21</td></tr>
+        <tr><td>SIOD（カメラ内部I2C・SDA相当）</td><td class="pin">26</td></tr>
+        <tr><td>SIOC（カメラ内部I2C・SCL相当）</td><td class="pin">27</td></tr>
+        <tr><td>Y9 / Y8 / Y7 / Y6</td><td class="pin">35 / 34 / 39 / 36</td></tr>
+        <tr><td>Y5 / Y4 / Y3 / Y2</td><td class="pin">19 / 18 / 5 / 4</td></tr>
+        <tr><td>VSYNC</td><td class="pin">25</td></tr>
+        <tr><td>HREF</td><td class="pin">23</td></tr>
+        <tr><td>PCLK</td><td class="pin">22</td></tr>
+        <tr><td>PWDN / RESET</td><td class="pin">未使用（-1）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    <strong>なぜ配線図が他章と違うのか：</strong>ESP32-WROVER-KITはカメラモジュールが基板上にコネクタ接続済みの
+    開発ボードのため、上表のGPIO番号はあくまで内部結線の参考情報です。読者が実際にはんだ付け・ジャンパ配線する
+    箇所は存在しません。
+  </p>
+  <p class="note">
+    <strong>設定方法：</strong>この装置にはKankiKunのようなボタン起動のConfigモードはなく、保存済みWi-Fiへの接続に
+    失敗すると自動的にAPモード（<code>ESP32-CAM-Setup</code>、IP <code>192.168.222.1</code>）に切り替わります。
+  </p>
+</main>

@@ -1,0 +1,208 @@
+<title>PostNotify 配線図</title>
+<style>
+  :root{
+    --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9;
+    --font-jp: "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+    --font-mono: ui-monospace,"SF Mono","Cascadia Mono","Consolas","Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+      --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  }
+  :root[data-theme="dark"]{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+    --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  :root[data-theme="light"]{ --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9; }
+
+  *{box-sizing:border-box;}
+  body{background:var(--paper);}
+  main{ max-width:1100px; margin:0 auto; padding:3rem 1.5rem 4.5rem; font-family:var(--font-jp); color:var(--ink); }
+  .eyebrow{ font:600 12px var(--font-mono); letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin:0 0 .6rem; }
+  h1{ font-size:clamp(1.6rem,3vw,2.1rem); font-weight:700; margin:0 0 .5rem; text-wrap:balance; }
+  .lede{ max-width:64ch; color:var(--muted); line-height:1.75; font-size:.98rem; margin:0 0 2rem; }
+  .legend{ display:flex; flex-wrap:wrap; gap:.5rem .9rem; margin:0 0 1.4rem; padding:.7rem .9rem;
+    background:var(--panel); border:1px solid var(--grid); border-radius:10px; }
+  .legend-item{ display:flex; align-items:center; gap:.45rem; font-size:.82rem; color:var(--muted); }
+  .legend-item b{color:var(--ink);font-weight:600;}
+  .swatch{ width:16px;height:3px;border-radius:2px;flex:none; }
+  .swatch.thick{ height:5px; }
+  .swatch.dashed{ background-image:linear-gradient(90deg, currentColor 60%, transparent 0%); background-size:6px 3px; background-color:transparent; }
+  figure{margin:0 0 .6rem;}
+  .diagram-wrap{ overflow-x:auto; background:var(--panel); border:1px solid var(--grid); border-radius:14px; padding:.5rem; }
+  svg{display:block;width:100%;height:auto;min-width:760px;}
+  figcaption{ font-size:.82rem; color:var(--muted); margin:.6rem .2rem 2.6rem; }
+  h2{ font-size:1.15rem; font-weight:700; margin:0 0 .9rem; }
+  .table-wrap{ overflow-x:auto; border:1px solid var(--grid); border-radius:10px; }
+  table{ border-collapse:collapse; width:100%; min-width:680px; font-size:.88rem; }
+  thead th{ text-align:left; font:600 .75rem var(--font-jp); letter-spacing:.03em; color:var(--muted);
+    background:var(--paper); padding:.6rem .8rem; border-bottom:1px solid var(--grid); white-space:nowrap; }
+  tbody td{ padding:.55rem .8rem; border-bottom:1px solid var(--grid); vertical-align:middle; }
+  tbody tr:last-child td{border-bottom:none;}
+  td.pin{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; }
+  td.chip{white-space:nowrap;}
+  .bus-dot{ display:inline-block;width:8px;height:8px;border-radius:50%; margin-right:.45rem;vertical-align:middle; }
+  .steps{ counter-reset:step; list-style:none; padding:0; margin:.8rem 0 0; display:flex; flex-direction:column; gap:.5rem; }
+  .steps li{ counter-increment:step; padding-left:1.9rem; position:relative; font-size:.9rem; line-height:1.6; color:var(--ink); }
+  .steps li::before{ content:counter(step); position:absolute; left:0; top:.05rem; width:1.35rem; height:1.35rem;
+    border-radius:50%; background:var(--power); color:#fff; font:700 .75rem var(--font-mono); display:flex;
+    align-items:center; justify-content:center; }
+  .note{ margin:1.1rem 0 0; font-size:.86rem; color:var(--muted); line-height:1.7; max-width:70ch; }
+  .note strong{color:var(--ink);}
+</style>
+
+<main>
+  <p class="eyebrow">PostNotify &middot; 第6章</p>
+  <h1>PostNotify 配線ブロック図</h1>
+  <p class="lede">
+    母のマンションの郵便到着通知デバイス。この章のポイントは配線そのものよりも電源の落とし方にあります。
+    起動トリガー（当初は水銀チルトスイッチ、電波不足で断念後は郵便局員が押すボタンに変更）はGPIOではなく
+    <strong>電源の供給ライン自体</strong>に直列に入っており、ESP32はSSR（自己保持リレー）を使って自分で電源を
+    保持し、GAS送信が終わると自分で電源を切ります。
+  </p>
+
+  <div class="legend">
+    <span class="legend-item"><span class="swatch" style="background:var(--power)"></span><b>VCC</b>（周辺機器の電源）</span>
+    <span class="legend-item"><span class="swatch thick" style="background:var(--power)"></span><b>起動用電源経路</b>（トリガー／SSR・GPIO制御ではない）</span>
+    <span class="legend-item"><span class="swatch dashed" style="color:var(--ground)"></span><b>GND</b></span>
+    <span class="legend-item"><span class="swatch" style="background:var(--gpio)"></span><b>デジタルI/O</b></span>
+  </div>
+
+  <figure>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1040 640" role="img" aria-label="PostNotifyの配線ブロック図">
+        <style>
+          .box{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;}
+          .title{fill:var(--ink);font:700 16px var(--font-jp);}
+          .subtitle{fill:var(--muted);font:500 11px var(--font-jp);}
+          .pill-bg{fill:var(--ink);opacity:.82;}
+          .pill-text{fill:var(--panel);font:700 10px var(--font-jp);letter-spacing:.02em;}
+          .label{font:600 11.5px var(--font-mono);}
+          .power{stroke:var(--power);fill:var(--power);}
+          .power-thick{stroke:var(--power);fill:var(--power);stroke-width:4;}
+          .ground{stroke:var(--ground);fill:var(--ground);stroke-dasharray:4 3;}
+          .gpio{stroke:var(--gpio);fill:var(--gpio);}
+        </style>
+
+        <!-- ESP32 center -->
+        <rect class="box" x="420" y="44" width="200" height="540" rx="12"/>
+        <text class="title" x="520" y="80" text-anchor="middle">ESP32</text>
+        <text class="subtitle" x="520" y="98" text-anchor="middle">DevKit（30ピン開発ボード）</text>
+        <rect class="pill-bg" x="480" y="112" width="80" height="18" rx="9"/>
+        <text class="pill-text" x="520" y="125" text-anchor="middle">第6章</text>
+
+        <!-- 起動トリガー -->
+        <rect class="box" x="40" y="44" width="250" height="160" rx="12"/>
+        <text class="title" x="60" y="76">起動トリガー</text>
+        <text class="subtitle" x="60" y="93">チルトSW／郵便受け押しボタン</text>
+        <text class="subtitle" x="60" y="108">（電波状況で構成が変わる）</text>
+
+        <!-- SSR -->
+        <rect class="box" x="40" y="234" width="250" height="160" rx="12"/>
+        <text class="title" x="60" y="266">SSR</text>
+        <text class="subtitle" x="60" y="283">自己保持リレー</text>
+
+        <!-- 設定ボタン -->
+        <rect class="box" x="40" y="424" width="250" height="160" rx="12"/>
+        <text class="title" x="60" y="456">設定ボタン</text>
+        <text class="subtitle" x="60" y="473">起動時5秒長押しでConfigモード</text>
+
+        <!-- ブザー -->
+        <rect class="box" x="750" y="44" width="250" height="200" rx="12"/>
+        <text class="title" x="770" y="76">ブザー</text>
+        <text class="subtitle" x="770" y="93">圧電素子（GPIO直接駆動）</text>
+
+        <!-- LED -->
+        <rect class="box" x="750" y="344" width="250" height="200" rx="12"/>
+        <text class="title" x="770" y="376">状態LED</text>
+        <text class="subtitle" x="770" y="393">送信結果などを表示</text>
+
+        <!-- 起動トリガー <-> ESP32 VIN (thick power path, not GPIO) -->
+        <line class="power-thick" x1="290" y1="124" x2="420" y2="124"/>
+        <circle class="power" cx="290" cy="124" r="3.5"/><circle class="power" cx="420" cy="124" r="3.5"/>
+        <text class="label power" x="296" y="116" text-anchor="start">OUT</text>
+        <text class="label power" x="414" y="116" text-anchor="end">VIN（5V）</text>
+        <text class="subtitle" x="296" y="140">外部電源（電池）から</text>
+
+        <!-- SSR <-> ESP32 : power out (thick) + control in (gpio) -->
+        <line class="power-thick" x1="290" y1="314" x2="420" y2="314"/>
+        <circle class="power" cx="290" cy="314" r="3.5"/><circle class="power" cx="420" cy="314" r="3.5"/>
+        <text class="label power" x="296" y="306" text-anchor="start">OUT</text>
+        <text class="label power" x="414" y="306" text-anchor="end">VIN（5V）</text>
+        <line class="gpio" x1="290" y1="352" x2="420" y2="352" stroke-width="2"/>
+        <circle class="gpio" cx="290" cy="352" r="3.5"/><circle class="gpio" cx="420" cy="352" r="3.5"/>
+        <text class="label gpio" x="296" y="344" text-anchor="start">IN（制御）</text>
+        <text class="label gpio" x="414" y="344" text-anchor="end">13</text>
+
+        <!-- 設定ボタン <-> ESP32 -->
+        <line class="ground" x1="290" y1="504" x2="420" y2="504" stroke-width="2"/>
+        <circle class="ground" cx="290" cy="504" r="3.5"/><circle class="ground" cx="420" cy="504" r="3.5"/>
+        <text class="label ground" x="296" y="496" text-anchor="start">GND</text>
+        <text class="label ground" x="414" y="496" text-anchor="end">GND</text>
+        <line class="gpio" x1="290" y1="530" x2="420" y2="530" stroke-width="2"/>
+        <circle class="gpio" cx="290" cy="530" r="3.5"/><circle class="gpio" cx="420" cy="530" r="3.5"/>
+        <text class="label gpio" x="296" y="522" text-anchor="start">SIG</text>
+        <text class="label gpio" x="414" y="522" text-anchor="end">4</text>
+
+        <!-- ブザー <-> ESP32 -->
+        <line class="ground" x1="620" y1="120" x2="750" y2="120" stroke-width="2"/>
+        <circle class="ground" cx="620" cy="120" r="3.5"/><circle class="ground" cx="750" cy="120" r="3.5"/>
+        <text class="label ground" x="626" y="114" text-anchor="start">GND</text>
+        <text class="label ground" x="744" y="114" text-anchor="end">(−)</text>
+        <line class="gpio" x1="620" y1="146" x2="750" y2="146" stroke-width="2"/>
+        <circle class="gpio" cx="620" cy="146" r="3.5"/><circle class="gpio" cx="750" cy="146" r="3.5"/>
+        <text class="label gpio" x="626" y="140" text-anchor="start">2</text>
+        <text class="label gpio" x="744" y="140" text-anchor="end">(+)</text>
+
+        <!-- LED <-> ESP32 -->
+        <line class="ground" x1="620" y1="420" x2="750" y2="420" stroke-width="2"/>
+        <circle class="ground" cx="620" cy="420" r="3.5"/><circle class="ground" cx="750" cy="420" r="3.5"/>
+        <text class="label ground" x="626" y="414" text-anchor="start">GND</text>
+        <text class="label ground" x="744" y="414" text-anchor="end">(−)</text>
+        <line class="gpio" x1="620" y1="446" x2="750" y2="446" stroke-width="2"/>
+        <circle class="gpio" cx="620" cy="446" r="3.5"/><circle class="gpio" cx="750" cy="446" r="3.5"/>
+        <text class="label gpio" x="626" y="440" text-anchor="start">12</text>
+        <text class="label gpio" x="744" y="440" text-anchor="end">(+)</text>
+
+      </svg>
+    </div>
+    <figcaption>図: PostNotifyの配線ブロック図（簡略図）。実際のはんだ付け・配線作業には下表の値を使用してください。</figcaption>
+  </figure>
+
+  <h2>自己保持の流れ</h2>
+  <ol class="steps">
+    <li>起動トリガー（チルトSW／押しボタン）が閉じ、電源ラインに通電 → ESP32が起動する</li>
+    <li><code>setup()</code>冒頭で真っ先に<code>Power.ON()</code>を呼び、GPIO13をHIGHにしてSSRをON（自己保持開始）</li>
+    <li>トリガーが離れて開いても、SSR側の経路で給電が継続する</li>
+    <li>設定ボタン（GPIO4）を5秒以上長押ししていればConfigモードへ、そうでなければ通常モードでGASへアップロード</li>
+    <li>アップロード完了後（成否に関わらず）<code>Power.OFF()</code>でGPIO13をLOWにし、SSRを切って完全に電源断</li>
+  </ol>
+
+  <h2>ピン対応表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ESP32ピン</th><th>信号名</th><th>接続先</th><th>種別</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="pin">VIN(5V)</td><td>—</td><td>起動トリガー（チルトSW／押しボタン）</td><td class="chip"><span class="bus-dot" style="background:var(--power)"></span>起動用電源経路（GPIOではない）</td></tr>
+        <tr><td class="pin">VIN(5V)</td><td>—</td><td>SSR 出力</td><td class="chip"><span class="bus-dot" style="background:var(--power)"></span>起動用電源経路（GPIOではない）</td></tr>
+        <tr><td class="pin">13</td><td>SSR_PIN</td><td>SSR 制御入力</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル出力（自己保持制御）</td></tr>
+        <tr><td class="pin">4</td><td>PIN_BUTTON</td><td>設定ボタン</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル入力（プルアップ）</td></tr>
+        <tr><td class="pin">2</td><td>BEEP_PIN</td><td>ブザー（圧電）</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル出力</td></tr>
+        <tr><td class="pin">12</td><td>LED_PIN</td><td>状態LED</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル出力</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    <strong>設定ボタン（GPIO4）とトリガーは別物：</strong>設定ボタンはKankiKunのBOOTボタンと同じ考え方で、
+    起動後にソフトウェアがGPIOを読んで長押しを判定するデジタル入力です。一方、起動トリガー（チルトSW／押しボタン）は
+    GPIOを介さず、電源ラインそのものを開閉する物理スイッチである点が異なります。
+  </p>
+  <p class="note">
+    <strong>Delibo→PostNotifyの経緯：</strong>宅配ボックス用のDeliboで最初にこの自己保持方式を試しましたが、
+    現存する<code>Delibo</code>フォルダのコードは後年ディープスリープ運用に作り直されており、当時のSSR回路は残っていません。
+    本図は同じ自己保持設計が生きている<code>PostNotify</code>のコードを正としています。
+  </p>
+</main>

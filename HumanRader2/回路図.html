@@ -1,0 +1,176 @@
+<title>HumanRader2 配線図</title>
+<style>
+  :root{
+    --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9;
+    --font-jp: "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+    --font-mono: ui-monospace,"SF Mono","Cascadia Mono","Consolas","Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+      --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  }
+  :root[data-theme="dark"]{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+    --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  :root[data-theme="light"]{ --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9; }
+
+  *{box-sizing:border-box;}
+  body{background:var(--paper);}
+  main{ max-width:1100px; margin:0 auto; padding:3rem 1.5rem 4.5rem; font-family:var(--font-jp); color:var(--ink); }
+  .eyebrow{ font:600 12px var(--font-mono); letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin:0 0 .6rem; }
+  h1{ font-size:clamp(1.6rem,3vw,2.1rem); font-weight:700; margin:0 0 .5rem; text-wrap:balance; }
+  .lede{ max-width:62ch; color:var(--muted); line-height:1.75; font-size:.98rem; margin:0 0 2rem; }
+  .legend{ display:flex; flex-wrap:wrap; gap:.5rem .9rem; margin:0 0 1.4rem; padding:.7rem .9rem;
+    background:var(--panel); border:1px solid var(--grid); border-radius:10px; }
+  .legend-item{ display:flex; align-items:center; gap:.45rem; font-size:.82rem; color:var(--muted); }
+  .legend-item b{color:var(--ink);font-weight:600;}
+  .swatch{ width:16px;height:3px;border-radius:2px;flex:none; }
+  .swatch.dashed{ background-image:linear-gradient(90deg, currentColor 60%, transparent 0%); background-size:6px 3px; background-color:transparent; }
+  figure{margin:0 0 .6rem;}
+  .diagram-wrap{ overflow-x:auto; background:var(--panel); border:1px solid var(--grid); border-radius:14px; padding:.5rem; }
+  svg{display:block;width:100%;height:auto;min-width:760px;}
+  figcaption{ font-size:.82rem; color:var(--muted); margin:.6rem .2rem 2.6rem; }
+  h2{ font-size:1.15rem; font-weight:700; margin:0 0 .9rem; }
+  .table-wrap{ overflow-x:auto; border:1px solid var(--grid); border-radius:10px; }
+  table{ border-collapse:collapse; width:100%; min-width:680px; font-size:.88rem; }
+  thead th{ text-align:left; font:600 .75rem var(--font-jp); letter-spacing:.03em; color:var(--muted);
+    background:var(--paper); padding:.6rem .8rem; border-bottom:1px solid var(--grid); white-space:nowrap; }
+  tbody td{ padding:.55rem .8rem; border-bottom:1px solid var(--grid); vertical-align:middle; }
+  tbody tr:last-child td{border-bottom:none;}
+  td.pin{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; }
+  td.chip{white-space:nowrap;}
+  .bus-dot{ display:inline-block;width:8px;height:8px;border-radius:50%; margin-right:.45rem;vertical-align:middle; }
+  .note{ margin:1.1rem 0 0; font-size:.86rem; color:var(--muted); line-height:1.7; max-width:70ch; }
+  .note strong{color:var(--ink);}
+</style>
+
+<main>
+  <p class="eyebrow">HumanRader2 &middot; 第7章</p>
+  <h1>HumanRader2 配線ブロック図</h1>
+  <p class="lede">
+    別荘の留守中防犯デバイス。当初のマイクロ波レーダーモジュールは検知範囲が短く不安定だったため、
+    最終的にPIRセンサー（HC-SR501）に変更しています。フォルダ名・変数名（Rader.h／raderPin）は
+    レーダー時代の名残で、実際にはPIRの出力を読んでいる点に注意してください。
+  </p>
+
+  <div class="legend">
+    <span class="legend-item"><span class="swatch" style="background:var(--power)"></span><b>VCC</b>（電源）</span>
+    <span class="legend-item"><span class="swatch dashed" style="color:var(--ground)"></span><b>GND</b></span>
+    <span class="legend-item"><span class="swatch" style="background:var(--gpio)"></span><b>デジタルI/O</b></span>
+  </div>
+
+  <figure>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1040 700" role="img" aria-label="HumanRader2の配線ブロック図">
+        <style>
+          .box{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;}
+          .title{fill:var(--ink);font:700 16px var(--font-jp);}
+          .subtitle{fill:var(--muted);font:500 11px var(--font-jp);}
+          .pill-bg{fill:var(--ink);opacity:.82;}
+          .pill-text{fill:var(--panel);font:700 10px var(--font-jp);letter-spacing:.02em;}
+          .label{font:600 11.5px var(--font-mono);}
+          .power{stroke:var(--power);fill:var(--power);}
+          .ground{stroke:var(--ground);fill:var(--ground);stroke-dasharray:4 3;}
+          .gpio{stroke:var(--gpio);fill:var(--gpio);}
+        </style>
+
+        <rect class="box" x="420" y="44" width="200" height="560" rx="12"/>
+        <text class="title" x="520" y="80" text-anchor="middle">ESP32</text>
+        <text class="subtitle" x="520" y="98" text-anchor="middle">DevKit（30ピン開発ボード）</text>
+        <rect class="pill-bg" x="480" y="112" width="80" height="18" rx="9"/>
+        <text class="pill-text" x="520" y="125" text-anchor="middle">第7章</text>
+
+        <!-- PIR HC-SR501 -->
+        <rect class="box" x="40" y="44" width="250" height="200" rx="12"/>
+        <text class="title" x="60" y="76">HC-SR501</text>
+        <text class="subtitle" x="60" y="93">PIR人感センサー（感度・遅延は本体VRで調整）</text>
+
+        <!-- Mode switch button -->
+        <rect class="box" x="40" y="404" width="250" height="200" rx="12"/>
+        <text class="title" x="60" y="436">切替ボタン</text>
+        <text class="subtitle" x="60" y="453">在宅／留守（感知）モード切替タクトSW</text>
+
+        <!-- Buzzer -->
+        <rect class="box" x="750" y="44" width="250" height="200" rx="12"/>
+        <text class="title" x="770" y="76">ブザー</text>
+        <text class="subtitle" x="770" y="93">圧電素子（GPIO直接駆動）</text>
+
+        <!-- LED -->
+        <rect class="box" x="750" y="404" width="250" height="200" rx="12"/>
+        <text class="title" x="770" y="436">状態LED</text>
+        <text class="subtitle" x="770" y="453">点滅パターンでモード表示</text>
+
+        <!-- PIR <-> ESP32 -->
+        <line class="power" x1="290" y1="120" x2="420" y2="120" stroke-width="2"/>
+        <circle class="power" cx="290" cy="120" r="3.5"/><circle class="power" cx="420" cy="120" r="3.5"/>
+        <text class="label power" x="296" y="114" text-anchor="start">VCC</text>
+        <text class="label power" x="414" y="114" text-anchor="end">3V3</text>
+        <line class="ground" x1="290" y1="146" x2="420" y2="146" stroke-width="2"/>
+        <circle class="ground" cx="290" cy="146" r="3.5"/><circle class="ground" cx="420" cy="146" r="3.5"/>
+        <text class="label ground" x="296" y="140" text-anchor="start">GND</text>
+        <text class="label ground" x="414" y="140" text-anchor="end">GND</text>
+        <line class="gpio" x1="290" y1="172" x2="420" y2="172" stroke-width="2"/>
+        <circle class="gpio" cx="290" cy="172" r="3.5"/><circle class="gpio" cx="420" cy="172" r="3.5"/>
+        <text class="label gpio" x="296" y="166" text-anchor="start">OUT</text>
+        <text class="label gpio" x="414" y="166" text-anchor="end">25</text>
+
+        <!-- Button <-> ESP32 -->
+        <line class="ground" x1="290" y1="480" x2="420" y2="480" stroke-width="2"/>
+        <circle class="ground" cx="290" cy="480" r="3.5"/><circle class="ground" cx="420" cy="480" r="3.5"/>
+        <text class="label ground" x="296" y="474" text-anchor="start">GND</text>
+        <text class="label ground" x="414" y="474" text-anchor="end">GND</text>
+        <line class="gpio" x1="290" y1="506" x2="420" y2="506" stroke-width="2"/>
+        <circle class="gpio" cx="290" cy="506" r="3.5"/><circle class="gpio" cx="420" cy="506" r="3.5"/>
+        <text class="label gpio" x="296" y="500" text-anchor="start">SIG</text>
+        <text class="label gpio" x="414" y="500" text-anchor="end">32</text>
+
+        <!-- Buzzer <-> ESP32 -->
+        <line class="ground" x1="620" y1="120" x2="750" y2="120" stroke-width="2"/>
+        <circle class="ground" cx="620" cy="120" r="3.5"/><circle class="ground" cx="750" cy="120" r="3.5"/>
+        <text class="label ground" x="626" y="114" text-anchor="start">GND</text>
+        <text class="label ground" x="744" y="114" text-anchor="end">(−)</text>
+        <line class="gpio" x1="620" y1="146" x2="750" y2="146" stroke-width="2"/>
+        <circle class="gpio" cx="620" cy="146" r="3.5"/><circle class="gpio" cx="750" cy="146" r="3.5"/>
+        <text class="label gpio" x="626" y="140" text-anchor="start">23</text>
+        <text class="label gpio" x="744" y="140" text-anchor="end">(+)</text>
+
+        <!-- LED <-> ESP32 -->
+        <line class="ground" x1="620" y1="480" x2="750" y2="480" stroke-width="2"/>
+        <circle class="ground" cx="620" cy="480" r="3.5"/><circle class="ground" cx="750" cy="480" r="3.5"/>
+        <text class="label ground" x="626" y="474" text-anchor="start">GND</text>
+        <text class="label ground" x="744" y="474" text-anchor="end">(−)</text>
+        <line class="gpio" x1="620" y1="506" x2="750" y2="506" stroke-width="2"/>
+        <circle class="gpio" cx="620" cy="506" r="3.5"/><circle class="gpio" cx="750" cy="506" r="3.5"/>
+        <text class="label gpio" x="626" y="500" text-anchor="start">19</text>
+        <text class="label gpio" x="744" y="500" text-anchor="end">(+)</text>
+
+      </svg>
+    </div>
+    <figcaption>図: HumanRader2の配線ブロック図（簡略図）。実際のはんだ付け・配線作業には下表の値を使用してください。</figcaption>
+  </figure>
+
+  <h2>ピン対応表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ESP32ピン</th><th>信号名</th><th>接続モジュール</th><th>モジュール側ピン</th><th>種別</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="pin">25</td><td>raderPin</td><td>HC-SR501（PIR）</td><td>OUT</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル入力</td></tr>
+        <tr><td class="pin">32</td><td>buttonPin</td><td>切替ボタン</td><td>SIG</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル入力</td></tr>
+        <tr><td class="pin">23</td><td>beepPin</td><td>ブザー（圧電）</td><td>(+)</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル出力</td></tr>
+        <tr><td class="pin">19</td><td>ledPin</td><td>状態LED</td><td>(+)</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル出力</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    <strong>HC-SR501の調整：</strong>感度・遅延時間は基板上の2つの可変抵抗（VR）で調整するアナログ的な設定で、
+    ESP32のGPIOには接続されていません。現地で実際にセンサーを動かしながら手で回して調整します。
+  </p>
+  <p class="note">
+    <strong>切替忘れ対策：</strong>帰宅時にモード切替を忘れる問題があり、スプレッドシートの値を見てリモートでモード変更する案は
+    技術的には可能ですが未実装です。
+  </p>
+</main>

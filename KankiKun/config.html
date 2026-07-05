@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html PUBLIC '-//W3C//DTD XHTML 1.0 Transitional//EN' 'http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd'>
+<html xmlns='http://www.w3.org/1999/xhtml'>
+<head>
+<meta content='text/html; charset=utf-8' http-equiv='Content-Type' />
+<title>元気でニャー</title>
+</head>
+<body>
+この画面では、換気くんの計測結果を集計するための設定を行います&nbsp;&nbsp;
+<form method='post'>
+	<fieldset name='Group1'>
+	<legend>ネットワーク</legend>
+	インターネット接続に使うWiFi 802.11 b/g/nだけサポートしています<br />
+	<table>
+		<tr>
+			<td align='right'>SSID</td>
+			<td> <input name='ssid' type='text' value='"+ssid+"' /></td>
+		</tr>
+		<tr>
+			<td align='right'>パスワード</td>
+			<td> 
+			<input name='password' type='password' value='"+dispPassword+"' /></td>
+		</tr>
+	</table>
+	</fieldset>
+	<br />
+	<fieldset name='Group1'>
+	<legend>Google</legend>
+	提供されたキーをここに貼り付けてください。コピー＆ペーストすると確実です。<br />
+	API Key&nbsp;
+	
+	<input name='apiKey' type='text' value='"+apiKey+"' style='width: 446px' /></fieldset>
+	<br />
+	<fieldset name='Group1'>
+	<legend>計測</legend>
+	計測の情報を入力してください<br />
+	場所の名前 
+	<input name='place' type='text' value='"+place+"' /><br />
+	計測間隔 
+	<input name='measureInter' type='text' value='"+measureInter+"' /> 分</fieldset><br />
+	<br />
+	<input name='submit' type='submit' value='保存' />
+	<input name='submit' type='submit' value='再起動' />
+	</form>
+</body>
+</html>

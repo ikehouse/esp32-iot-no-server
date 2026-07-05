@@ -1,0 +1,177 @@
+<title>WattMeterReader 配線図</title>
+<style>
+  :root{
+    --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9;
+    --font-jp: "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+    --font-mono: ui-monospace,"SF Mono","Cascadia Mono","Consolas","Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+      --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  }
+  :root[data-theme="dark"]{ --paper:#11151b; --panel:#1a2029; --ink:#e8ecf2; --muted:#8b96a6; --grid:#242c37;
+    --power:#e2685f; --ground:#9aa5b3; --i2c:#3fc3c1; --uart:#e0a25a; --gpio:#7a93ff; }
+  :root[data-theme="light"]{ --paper:#eef1f5; --panel:#ffffff; --ink:#1b2430; --muted:#5c6673; --grid:#dfe4ea;
+    --power:#c1382e; --ground:#5b6472; --i2c:#0f7d7f; --uart:#ad7326; --gpio:#3452c9; }
+
+  *{box-sizing:border-box;}
+  body{background:var(--paper);}
+  main{ max-width:1100px; margin:0 auto; padding:3rem 1.5rem 4.5rem; font-family:var(--font-jp); color:var(--ink); }
+  .eyebrow{ font:600 12px var(--font-mono); letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin:0 0 .6rem; }
+  h1{ font-size:clamp(1.6rem,3vw,2.1rem); font-weight:700; margin:0 0 .5rem; text-wrap:balance; }
+  .lede{ max-width:62ch; color:var(--muted); line-height:1.75; font-size:.98rem; margin:0 0 2rem; }
+  .legend{ display:flex; flex-wrap:wrap; gap:.5rem .9rem; margin:0 0 1.4rem; padding:.7rem .9rem;
+    background:var(--panel); border:1px solid var(--grid); border-radius:10px; }
+  .legend-item{ display:flex; align-items:center; gap:.45rem; font-size:.82rem; color:var(--muted); }
+  .legend-item b{color:var(--ink);font-weight:600;}
+  .swatch{ width:16px;height:3px;border-radius:2px;flex:none; }
+  .swatch.dashed{ background-image:linear-gradient(90deg, currentColor 60%, transparent 0%); background-size:6px 3px; background-color:transparent; }
+  figure{margin:0 0 .6rem;}
+  .diagram-wrap{ overflow-x:auto; background:var(--panel); border:1px solid var(--grid); border-radius:14px; padding:.5rem; }
+  svg{display:block;width:100%;height:auto;min-width:760px;}
+  figcaption{ font-size:.82rem; color:var(--muted); margin:.6rem .2rem 2.6rem; }
+  h2{ font-size:1.15rem; font-weight:700; margin:0 0 .9rem; }
+  .table-wrap{ overflow-x:auto; border:1px solid var(--grid); border-radius:10px; }
+  table{ border-collapse:collapse; width:100%; min-width:520px; font-size:.88rem; }
+  thead th{ text-align:left; font:600 .75rem var(--font-jp); letter-spacing:.03em; color:var(--muted);
+    background:var(--paper); padding:.6rem .8rem; border-bottom:1px solid var(--grid); white-space:nowrap; }
+  tbody td{ padding:.55rem .8rem; border-bottom:1px solid var(--grid); vertical-align:middle; }
+  tbody tr:last-child td{border-bottom:none;}
+  td.pin{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; }
+  td.chip{white-space:nowrap;}
+  .bus-dot{ display:inline-block;width:8px;height:8px;border-radius:50%; margin-right:.45rem;vertical-align:middle; }
+  .note{ margin:1.1rem 0 0; font-size:.86rem; color:var(--muted); line-height:1.7; max-width:70ch; }
+  .note strong{color:var(--ink);}
+</style>
+
+<main>
+  <p class="eyebrow">WattMeterReader &middot; 第10章</p>
+  <h1>WattMeterReader 配線ブロック図</h1>
+  <p class="lede">
+    テスラModel3充電時のワットメーターをESP32-CAM（AI-Thinker）で撮影してOCRし、2個のサーボで既存の計器のボタンを
+    物理的に押す装置です。カメラは基板内蔵のため配線不要で、サーボへの電気配線と、サーボ・カメラから計器への
+    「電気ではない」作用（撮影・押下）を区別して示しています。
+  </p>
+
+  <div class="legend">
+    <span class="legend-item"><span class="swatch" style="background:var(--power)"></span><b>VCC</b>（電源）</span>
+    <span class="legend-item"><span class="swatch dashed" style="color:var(--ground)"></span><b>GND</b></span>
+    <span class="legend-item"><span class="swatch" style="background:var(--gpio)"></span><b>デジタルI/O</b>（サーボ信号）</span>
+    <span class="legend-item"><span class="swatch dashed" style="color:var(--muted)"></span><b>光学／機械的作用</b>（配線ではない）</span>
+  </div>
+
+  <figure>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1040 700" role="img" aria-label="WattMeterReaderの配線ブロック図">
+        <style>
+          .box{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;}
+          .box-wireless{fill:var(--panel);stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 4;}
+          .title{fill:var(--ink);font:700 16px var(--font-jp);}
+          .subtitle{fill:var(--muted);font:500 11px var(--font-jp);}
+          .pill-bg{fill:var(--ink);opacity:.82;}
+          .pill-text{fill:var(--panel);font:700 10px var(--font-jp);letter-spacing:.02em;}
+          .label{font:600 11.5px var(--font-mono);}
+          .power{stroke:var(--power);fill:var(--power);}
+          .ground{stroke:var(--ground);fill:var(--ground);stroke-dasharray:4 3;}
+          .gpio{stroke:var(--gpio);fill:var(--gpio);}
+          .mech{stroke:var(--muted);fill:var(--muted);stroke-dasharray:2 5;}
+        </style>
+
+        <!-- ESP32-CAM (left, tall) -->
+        <rect class="box" x="40" y="44" width="250" height="560" rx="12"/>
+        <text class="title" x="60" y="76">ESP32-CAM</text>
+        <text class="subtitle" x="60" y="93">AI-Thinker・OV2640内蔵</text>
+        <rect class="pill-bg" x="196" y="58" width="74" height="18" rx="9"/>
+        <text class="pill-text" x="233" y="71" text-anchor="middle">第10章</text>
+        <text class="subtitle" x="60" y="580">カメラはリボン接続で基板内蔵。外部配線なし</text>
+
+        <!-- Servo WATT -->
+        <rect class="box" x="400" y="44" width="220" height="200" rx="12"/>
+        <text class="title" x="420" y="76">サーボ（WATT）</text>
+        <text class="subtitle" x="420" y="93">計器のWATTボタンを押す</text>
+
+        <!-- Servo RESET -->
+        <rect class="box" x="400" y="404" width="220" height="200" rx="12"/>
+        <text class="title" x="420" y="436">サーボ（RESET）</text>
+        <text class="subtitle" x="420" y="453">積算kWhをリセット（6時間毎）</text>
+
+        <!-- Meter target (wireless/mechanical, right, tall) -->
+        <rect class="box-wireless" x="750" y="44" width="250" height="560" rx="12"/>
+        <text class="title" x="770" y="76">ワットメーター</text>
+        <text class="subtitle" x="770" y="93">既存の計器（電気的接続なし）</text>
+
+        <!-- Camera view line, through the gap between servo boxes -->
+        <line class="mech" x1="290" y1="324" x2="750" y2="324" stroke-width="2.5"/>
+        <circle class="mech" cx="290" cy="324" r="3.5"/>
+        <text class="label mech" x="520" y="310" text-anchor="middle">カメラで撮影（内蔵OV2640）</text>
+
+        <!-- ESP32-CAM <-> Servo WATT (electrical) -->
+        <line class="power" x1="290" y1="120" x2="400" y2="120" stroke-width="2"/>
+        <circle class="power" cx="290" cy="120" r="3.5"/><circle class="power" cx="400" cy="120" r="3.5"/>
+        <text class="label power" x="296" y="114" text-anchor="start">5V</text>
+        <text class="label power" x="394" y="114" text-anchor="end">VCC</text>
+        <line class="ground" x1="290" y1="146" x2="400" y2="146" stroke-width="2"/>
+        <circle class="ground" cx="290" cy="146" r="3.5"/><circle class="ground" cx="400" cy="146" r="3.5"/>
+        <text class="label ground" x="296" y="140" text-anchor="start">GND</text>
+        <text class="label ground" x="394" y="140" text-anchor="end">GND</text>
+        <line class="gpio" x1="290" y1="172" x2="400" y2="172" stroke-width="2"/>
+        <circle class="gpio" cx="290" cy="172" r="3.5"/><circle class="gpio" cx="400" cy="172" r="3.5"/>
+        <text class="label gpio" x="296" y="166" text-anchor="start">2</text>
+        <text class="label gpio" x="394" y="166" text-anchor="end">SIG</text>
+
+        <!-- ESP32-CAM <-> Servo RESET (electrical) -->
+        <line class="power" x1="290" y1="480" x2="400" y2="480" stroke-width="2"/>
+        <circle class="power" cx="290" cy="480" r="3.5"/><circle class="power" cx="400" cy="480" r="3.5"/>
+        <text class="label power" x="296" y="474" text-anchor="start">5V</text>
+        <text class="label power" x="394" y="474" text-anchor="end">VCC</text>
+        <line class="ground" x1="290" y1="506" x2="400" y2="506" stroke-width="2"/>
+        <circle class="ground" cx="290" cy="506" r="3.5"/><circle class="ground" cx="400" cy="506" r="3.5"/>
+        <text class="label ground" x="296" y="500" text-anchor="start">GND</text>
+        <text class="label ground" x="394" y="500" text-anchor="end">GND</text>
+        <line class="gpio" x1="290" y1="532" x2="400" y2="532" stroke-width="2"/>
+        <circle class="gpio" cx="290" cy="532" r="3.5"/><circle class="gpio" cx="400" cy="532" r="3.5"/>
+        <text class="label gpio" x="296" y="526" text-anchor="start">12</text>
+        <text class="label gpio" x="394" y="526" text-anchor="end">SIG</text>
+
+        <!-- Servo WATT -> Meter (mechanical) -->
+        <line class="mech" x1="620" y1="144" x2="750" y2="144" stroke-width="2.5"/>
+        <circle class="mech" cx="620" cy="144" r="3.5"/>
+        <text class="label mech" x="626" y="138" text-anchor="start">押す（WATT）</text>
+
+        <!-- Servo RESET -> Meter (mechanical) -->
+        <line class="mech" x1="620" y1="504" x2="750" y2="504" stroke-width="2.5"/>
+        <circle class="mech" cx="620" cy="504" r="3.5"/>
+        <text class="label mech" x="626" y="498" text-anchor="start">押す（RESET）</text>
+
+      </svg>
+    </div>
+    <figcaption>図: WattMeterReaderの配線ブロック図（簡略図）。実際のはんだ付け・配線作業には下表の値を使用してください。</figcaption>
+  </figure>
+
+  <h2>ピン対応表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ESP32ピン</th><th>信号名</th><th>接続先</th><th>種別</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="pin">2</td><td>kwhServo</td><td>サーボ（WATTボタン押下）</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル出力（PWM）</td></tr>
+        <tr><td class="pin">12</td><td>resetServo</td><td>サーボ（RESETボタン押下）</td><td class="chip"><span class="bus-dot" style="background:var(--gpio)"></span>デジタル出力（PWM）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    <strong>カメラのピンについて：</strong>OV2640はESP32-CAM基板にリボンケーブルで内蔵接続されており、
+    ユーザーが配線する対象ではないため、この図では省略しています（XCLK=0, SIOD=26, SIOC=27ほか固定）。
+  </p>
+  <p class="note">
+    <strong>ブラウンアウト検出の無効化：</strong>コード内で<code>RTC_CNTL_BROWN_OUT_REG</code>を無効化しています。
+    ESP32-CAMはカメラ初期化時に電圧が瞬間的に低下しやすいための定番の対策で、電源には安定した5V供給が必要です。
+  </p>
+  <p class="note">
+    <strong>サーボ角度の調整について：</strong><code>TestServo.h</code>と<code>Main.ino</code>の<code>#define DEBUG</code>
+    切り替えにより、角度は実機で試しながらデバッグモードで決めます。
+  </p>
+</main>
